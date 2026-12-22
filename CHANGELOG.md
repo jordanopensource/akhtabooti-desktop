@@ -15,9 +15,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Export dialog with PDF (printable, right-to-left aware), CSV (UTF-8 with BOM so
   Arabic opens correctly in Excel) and JSON. An opt-in "Include real values"
   checkbox shows a sensitivity warning.
+- Scans show a live count of processed files and elapsed time. The results
+  screen shows whether the scan completed or was cancelled, and its final
+  duration. Exports include the status, start time, duration and file count.
 
 ### Changed
 
+- Cancelling a scan now stops it and keeps the partial results, marked as
+  incomplete, instead of discarding them.
+- The JSON export is now an object, `{ "scan": {...}, "files": [...] }`, instead
+  of a bare array of files. The CSV export starts with a few metadata rows
+  followed by an empty line.
+- "Paths scanned" is now "Files processed" and counts files, not paths.
 - Exported reports now mask email addresses and phone numbers by default,
   including JSON, which previously contained the real values.
 - The scanning engine now comes from crates.io (`akhtabooti-core` 0.1.3), and
