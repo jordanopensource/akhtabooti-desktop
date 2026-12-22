@@ -26,6 +26,9 @@ import filterRaw from "../../assets/icons/filter.svg?raw";
 import filterRemoveRaw from "../../assets/icons/filter--remove.svg?raw";
 import sunRaw from "../../assets/icons/sun.svg?raw";
 import moonRaw from "../../assets/icons/moon.svg?raw";
+import checkmarkFilledRaw from "../../assets/icons/checkmark--filled.svg?raw";
+import warningFilledRaw from "../../assets/icons/warning--alt--filled.svg?raw";
+import errorFilledRaw from "../../assets/icons/error--filled.svg?raw";
 
 type IconName =
   | "folder"
@@ -54,7 +57,10 @@ type IconName =
   | "filter"
   | "filter-remove"
   | "sun"
-  | "moon";
+  | "moon"
+  | "checkmark-filled"
+  | "warning-filled"
+  | "error-filled";
 
 const props = withDefaults(defineProps<{ name: IconName; size?: number }>(), {
   size: 16,
@@ -114,6 +120,9 @@ const icons: Record<IconName, { viewBox: string; body: string }> = {
   "filter-remove": parseIcon(filterRemoveRaw),
   sun: parseIcon(sunRaw),
   moon: parseIcon(moonRaw),
+  "checkmark-filled": parseIcon(checkmarkFilledRaw),
+  "warning-filled": parseIcon(warningFilledRaw),
+  "error-filled": parseIcon(errorFilledRaw),
 };
 </script>
 
