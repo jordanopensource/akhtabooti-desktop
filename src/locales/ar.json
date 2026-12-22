@@ -144,5 +144,16 @@
     "privacy": "🔒 تتم جميع عمليات الفحص على هذا الجهاز. لا يقوم اخطبوطي بأي طلبات شبكة. لا تغادر محتويات الملفات ولا النتائج هذا الجهاز أبدًا.",
     "licence": "Apache-2.0 · © 2026 JOSA ·",
     "reportIssue": "الإبلاغ عن مشكلة"
+  },
+  "pathCell": {
+    "showFullPath": "إظهار المسار الكامل",
+    "hideFullPath": "إخفاء المسار الكامل"
+  },
+  "pathActions": {
+    "menuLabel": "إجراءات {name}",
+    "copyPath": "نسخ المسار",
+    "showInFolder": "إظهار في المجلد",
+    "revealFailed": "تعذّر فتح المجلد",
+    "copiedAnnouncement": "تم نسخ المسار"
   }
 }

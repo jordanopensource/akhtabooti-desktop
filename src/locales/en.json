@@ -144,5 +144,16 @@
     "privacy": "🔒 All scanning happens on this device. Akhtabooti makes no network requests. No file contents or findings ever leave this machine.",
     "licence": "Apache-2.0 · © 2026 JOSA ·",
     "reportIssue": "Report an issue"
+  },
+  "pathCell": {
+    "showFullPath": "Show full path",
+    "hideFullPath": "Hide full path"
+  },
+  "pathActions": {
+    "menuLabel": "Actions for {name}",
+    "copyPath": "Copy path",
+    "showInFolder": "Show in folder",
+    "revealFailed": "Couldn't open the folder",
+    "copiedAnnouncement": "Path copied"
   }
 }
