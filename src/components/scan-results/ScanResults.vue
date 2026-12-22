@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from "vue";
-import { useI18n } from "vue-i18n";
+import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from "vue";
 import { invoke } from "@tauri-apps/api/core";
+import { useI18n } from "vue-i18n";
 import type { FilePIIs } from "../../composables/useScan";
 import List from "../list/List.vue";
 import StatTile from "../stat-tile/StatTile.vue";
@@ -14,6 +14,8 @@ import SortSelect, { type SortOption } from "../sort-select/SortSelect.vue";
 import BatchActionBar from "../batch-action-bar/BatchActionBar.vue";
 import FindingsTable from "../findings-table/FindingsTable.vue";
 import FailedPathsTable from "../findings-table/FailedPathsTable.vue";
+import ExportDialog from "../export-dialog/ExportDialog.vue";
+import PrintReport from "../print-report/PrintReport.vue";
 
 const props = withDefaults(
   defineProps<{ results: FilePIIs[]; pathErrors?: Record<string, string> }>(),
@@ -125,13 +127,34 @@ function clearSelection() {
   selected.clear();
 }
 
-async function exportSelected() {
-  const target =
+// --- Export ---
+onMounted(() => window.addEventListener("afterprint", clearPrinting));
+onUnmounted(() => window.removeEventListener("afterprint", clearPrinting));
+
+const exportFiles = ref<FilePIIs[] | null>(null);
+const printing = ref<{ files: FilePIIs[]; reveal: boolean } | null>(null);
+
+function openExport() {
+  exportFiles.value =
     selected.size > 0
       ? visibleResults.value.filter((f) => selected.has(f.filename))
       : visibleResults.value;
+}
 
-  await invoke<boolean>("export_report", { contents: JSON.stringify(target, null, 2) });
+function clearPrinting() {
+  printing.value = null;
+}
+
+async function printReport({ reveal }: { reveal: boolean }) {
+  printing.value = { files: exportFiles.value ?? [], reveal };
+  await nextTick();
+  // The native print sheet can outlive this call, so the report stays mounted
+  // (hidden on screen) until `afterprint`, or until printing fails.
+  try {
+    await invoke("print_report");
+  } catch {
+    printing.value = null;
+  }
 }
 </script>
 
@@ -143,7 +166,7 @@ async function exportSelected() {
       </div>
       <div class="flex shrink-0 gap-3">
         <Button variant="secondary" size="medium" @click="emit('rescan')">{{ t("scanResults.rescan") }}</Button>
-        <Button size="medium" @click="exportSelected">{{ t("scanResults.exportReport") }}</Button>
+        <Button size="medium" @click="openExport">{{ t("scanResults.exportReport") }}</Button>
       </div>
     </div>
 
@@ -230,7 +253,7 @@ async function exportSelected() {
         <BatchActionBar
           v-if="selected.size > 0"
           :count="selected.size"
-          @export="exportSelected"
+          @export="openExport"
           @cancel="clearSelection"
         />
 
@@ -251,5 +274,13 @@ async function exportSelected() {
         </List>
       </div>
     </div>
+
+    <ExportDialog
+      v-if="exportFiles"
+      :files="exportFiles"
+      @print="printReport"
+      @close="exportFiles = null"
+    />
+    <PrintReport v-if="printing" :files="printing.files" :reveal="printing.reveal" />
   </section>
 </template>
