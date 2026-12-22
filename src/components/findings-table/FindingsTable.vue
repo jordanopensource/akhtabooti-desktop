@@ -2,7 +2,10 @@
 import { reactive, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import type { FilePIIs } from "../../composables/useScan";
+import { useCopyFeedback } from "../../composables/useCopyFeedback";
 import Icon from "../icon/Icon.vue";
+import PathCell from "./PathCell.vue";
+import PathActionsMenu from "./PathActionsMenu.vue";
 import Checkbox from "../checkbox/Checkbox.vue";
 import Tooltip from "../tooltip/Tooltip.vue";
 
@@ -22,8 +25,8 @@ type ConfirmedValue = { key: string; icon: "email-user" | "phone"; label: string
 const { t } = useI18n();
 const openRows = ref(new Set<string>());
 const revealedValues = reactive(new Set<string>());
-const copiedValue = ref<string | null>(null);
-const GRID_COLS = "grid-cols-[40px_24px_minmax(0,1fr)_120px_130px] gap-3";
+const { copiedKey: copiedValue, copy: copyValue } = useCopyFeedback();
+const GRID_COLS = "grid-cols-[40px_24px_minmax(0,1fr)_120px_130px_40px] gap-3";
 
 const FILE_ICONS: Record<
   string,
@@ -86,14 +89,6 @@ function toggleReveal(key: string) {
   else revealedValues.add(key);
 }
 
-async function copyValue(key: string, value: string) {
-  await navigator.clipboard.writeText(value);
-  copiedValue.value = key;
-  setTimeout(() => {
-    if (copiedValue.value === key) copiedValue.value = null;
-  }, 1500);
-}
-
 const allSelected = () =>
   props.files.length > 0 && props.files.every((f) => props.selected.has(f.filename));
 </script>
@@ -106,12 +101,13 @@ const allSelected = () =>
       <span class="min-w-0 truncate py-4 pr-2 pl-1 text-[14px] leading-[18px] font-semibold tracking-[0.16px] text-text-secondary">{{ t("findingsTable.filePath") }}</span>
       <span class="truncate py-4 pr-2 pl-1 text-[14px] leading-[18px] font-semibold tracking-[0.16px] text-text-secondary">{{ t("findingsTable.findings") }}</span>
       <span class="truncate py-4 pr-2 pl-1 text-[14px] leading-[18px] font-semibold tracking-[0.16px] text-text-secondary">{{ t("findingsTable.status") }}</span>
+      <span />
     </div>
 
     <div v-for="file in files" :key="file.filename" class="border-b border-text-primary/12">
       <div
         :class="[
-          'grid min-w-fit items-center',
+          'group grid min-w-fit items-center',
           GRID_COLS,
           isScanning(file.filename) ? 'opacity-50' : '',
           selected.has(file.filename) ? 'bg-text-tertiary/20' : 'bg-surface hover:bg-surface/50',
@@ -132,16 +128,15 @@ const allSelected = () =>
           :disabled="isScanning(file.filename)"
           @update:model-value="emit('toggle', file.filename, $event)"
         />
-        <span class="flex min-w-0 items-center gap-3 py-3 pr-2 pl-1">
-          <Icon :name="fileIcon(file.filename)" class="shrink-0 text-text-secondary" />
-          <span
-            dir="ltr"
-            class="min-w-0 truncate text-[14px] leading-[18px] tracking-[0.16px] text-text-primary"
-            :title="file.filename"
-          >
-            {{ file.filename }}
-          </span>
-        </span>
+        <PathCell
+          :path="file.filename"
+          :expanded="openRows.has(file.filename)"
+          @toggle="toggleOpen(file.filename)"
+        >
+          <template #icon>
+            <Icon :name="fileIcon(file.filename)" class="shrink-0 text-text-secondary" />
+          </template>
+        </PathCell>
         <span class="py-3 pr-2 pl-1 text-[14px] leading-[18px] tracking-[0.16px] text-text-primary">
           {{ isScanning(file.filename) ? "—" : hasFindings(file) ? t("findingsTable.findingsCount", { count: findingCount(file) }) : t("findingsTable.noFindings") }}
         </span>
@@ -156,6 +151,7 @@ const allSelected = () =>
             {{ isScanning(file.filename) ? t("findingsTable.scanning") : t("findingsTable.reviewed") }}
           </span>
         </span>
+        <PathActionsMenu :path="file.filename" />
       </div>
 
       <div

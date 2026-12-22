@@ -22,6 +22,7 @@
   --color-text-primary: #393939;
   --color-text-secondary: #525252;
   --color-text-tertiary: #8d8d8d;
+  --color-text-helper: #6f6f6f;
   --color-success: #198038;
   --color-error: #da1e28;
 }
@@ -35,6 +36,7 @@
   --color-text-primary: #f2f2f2;
   --color-text-secondary: #c6c6c6;
   --color-text-tertiary: #a8a8a8;
+  --color-text-helper: #a8a8a8;
   --color-success: #42be65;
   --color-error: #ff8389;
 }
