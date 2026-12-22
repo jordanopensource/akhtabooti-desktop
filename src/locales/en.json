@@ -87,6 +87,8 @@
     "status": "Status",
     "collapseRow": "Collapse row",
     "expandRow": "Expand row",
+    "expandAll": "Expand all rows",
+    "collapseAll": "Collapse all rows",
     "findingsCount": "No findings | 1 finding | {count} findings",
     "noFindings": "No findings",
     "scanning": "Scanning…",
