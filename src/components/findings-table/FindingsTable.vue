@@ -3,6 +3,7 @@ import { reactive, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import type { FilePIIs } from "../../composables/useScan";
 import { useCopyFeedback } from "../../composables/useCopyFeedback";
+import { maskValue } from "../../lib/report";
 import Icon from "../icon/Icon.vue";
 import PathCell from "./PathCell.vue";
 import PathActionsMenu from "./PathActionsMenu.vue";
@@ -77,11 +78,6 @@ function confirmedValues(file: FilePIIs): ConfirmedValue[] {
 
 function findingCount(file: FilePIIs) {
   return file.email_accounts.length + file.phone_numbers.length + file.other_piis.length;
-}
-
-function maskValue(value: string) {
-  if (value.length <= 4) return "•".repeat(value.length);
-  return `${value.slice(0, 2)}${"•".repeat(Math.max(value.length - 4, 3))}${value.slice(-2)}`;
 }
 
 function toggleReveal(key: string) {
