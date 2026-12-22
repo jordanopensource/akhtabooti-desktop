@@ -12,9 +12,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Apache-2.0 licence, security policy and threat model documentation.
 - SHA256 checksums and build provenance attestation for release artifacts.
 - Scanned PDFs are now read with OCR.
+- Export dialog with PDF (printable, right-to-left aware), CSV (UTF-8 with BOM so
+  Arabic opens correctly in Excel) and JSON. An opt-in "Include real values"
+  checkbox shows a sensitivity warning.
 
 ### Changed
 
+- Exported reports now mask email addresses and phone numbers by default,
+  including JSON, which previously contained the real values.
 - The scanning engine now comes from crates.io (`akhtabooti-core` 0.1.3), and
   the OCR models ship with the app.
 - OCR now uses the PP-OCRv6 medium detection model and recognizes both Arabic

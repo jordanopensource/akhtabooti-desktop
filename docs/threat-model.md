@@ -21,8 +21,8 @@ chosen by page content.
 ## Data handling
 
 - **Read:** only the files and folders you explicitly add to a scan.
-- **Written:** only the JSON report, only to the location you pick in the save
-  dialog. Nothing else is written to disk.
+- **Written:** only the CSV or JSON report, only to the location you pick in the
+  save dialog (a PDF is saved through the system print dialog). Nothing else is written to disk.
 - **Sent anywhere:** nothing. The application makes no network requests. It does
   not check for updates, report errors, or collect analytics.
 - **Retained:** nothing. Findings are held in memory for the duration of the run
@@ -43,8 +43,9 @@ remote origin even if a bug allowed content to try.
 
 - **An attacker who already controls your device.** Akhtabooti has no defence
   against malware, a compromised account, or someone with physical access.
-- **The report you export.** Once written, the JSON report contains the personal
-  data you were looking for, in plain text. Treat it as sensitive. Protecting it
+- **The report you export.** Reports mask emails and phone numbers by default.
+  If you tick "Include real values", the file contains the personal data you
+  were looking for, in plain text. Treat it as sensitive. Protecting it
   afterwards is your responsibility.
 - **Incomplete detection.** Detection is heuristic. It will miss personal data
   and it will flag things that are not personal data. Treat the output as a
