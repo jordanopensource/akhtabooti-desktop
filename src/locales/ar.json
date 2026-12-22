@@ -35,13 +35,13 @@
     "title": "جارٍ فحص ملفاتك…",
     "elapsed": "الوقت المنقضي: {time}",
     "cancelScan": "إلغاء الفحص",
-    "pathsTitle": "المسارات التي تُفحص حاليًا"
+    "pathsTitle": "المسارات التي تُفحص حاليًا",
+    "filesProcessed": "لا ملفات مفحوصة | ملف واحد مفحوص | ملفان مفحوصان | {count} ملفات مفحوصة | {count} ملفًا مفحوصًا | {count} ملف مفحوص"
   },
   "scanResults": {
     "title": "تقرير الفحص",
     "rescan": "إعادة الفحص",
     "exportReport": "تصدير التقرير",
-    "statPathsScanned": "المسارات المفحوصة",
     "statFilesWithFindings": "ملفات تحتوي نتائج",
     "statEmailsFound": "عناوين البريد الإلكتروني",
     "statPhoneNumbersFound": "أرقام الهواتف",
@@ -67,7 +67,13 @@
     "sortZa": "ي-أ",
     "findings": "النتائج",
     "noFilesMatch": "لا توجد ملفات تطابق عوامل التصفية هذه.",
-    "couldntBeScanned": "تعذر فحصها ({count})"
+    "couldntBeScanned": "تعذر فحصها ({count})",
+    "statFilesProcessed": "الملفات المفحوصة",
+    "completedIn": "اكتمل الفحص خلال {time}",
+    "cancelledAfter": "أُلغي الفحص بعد {time}",
+    "comma": "،",
+    "cancelledTitle": "أُلغي الفحص",
+    "cancelledBody": "هذه النتائج غير مكتملة. أعد الفحص للتحقق من كل الملفات."
   },
   "batchActionBar": {
     "selected": "لا ملفات محددة | ملف واحد محدد | ملفان محددان | {count} ملفات محددة | {count} ملف محدد | {count} ملف محدد",
@@ -170,7 +176,8 @@
     "errorTitle": "تعذر تصدير التقرير",
     "cancel": "إلغاء",
     "exportAs": "تصدير {format}",
-    "exporting": "جارٍ التصدير…"
+    "exporting": "جارٍ التصدير…",
+    "partial": "فحص جزئي"
   },
   "report": {
     "title": "تقرير فحص أخطبوطي",
@@ -185,6 +192,13 @@
     "value": "القيمة",
     "email": "البريد الإلكتروني",
     "phone": "رقم الهاتف",
-    "other": "الفئة"
+    "other": "الفئة",
+    "filesProcessed": "الملفات المفحوصة",
+    "status": "الحالة",
+    "started": "وقت البدء",
+    "duration": "المدة",
+    "completed": "مكتمل",
+    "cancelled": "ملغى",
+    "cancelledPartial": "أُلغي الفحص بعد {time} — النتائج غير مكتملة"
   }
 }

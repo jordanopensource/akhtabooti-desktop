@@ -3,13 +3,20 @@ import { computed, onMounted, ref, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { invoke } from "@tauri-apps/api/core";
 import type { FilePIIs } from "../../composables/useScan";
-import { findingCount, toCsv, toJson, toRows, type ReportFormat } from "../../lib/report";
+import {
+  findingCount,
+  toCsv,
+  toJson,
+  toRows,
+  type ReportFormat,
+  type ScanMeta,
+} from "../../lib/report";
 import Button from "../button/Button.vue";
 import Checkbox from "../checkbox/Checkbox.vue";
 import Icon from "../icon/Icon.vue";
 import Spinner from "../spinner/Spinner.vue";
 
-const props = defineProps<{ files: FilePIIs[] }>();
+const props = defineProps<{ files: FilePIIs[]; meta: ScanMeta }>();
 const emit = defineEmits<{
   (e: "close"): void;
   (e: "print", options: { reveal: boolean }): void;
@@ -60,14 +67,21 @@ async function onExport() {
   try {
     const contents =
       format.value === "json"
-        ? toJson(props.files, reveal.value)
-        : toCsv(toRows(props.files, reveal.value), {
+        ? toJson(props.files, reveal.value, props.meta)
+        : toCsv(toRows(props.files, reveal.value), props.meta, {
             headers: [t("report.file"), t("report.type"), t("report.value")],
             types: {
               email: t("report.email"),
               phone: t("report.phone"),
               other: t("report.other"),
             },
+            meta: {
+              status: t("report.status"),
+              started: t("report.started"),
+              duration: t("report.duration"),
+              filesProcessed: t("report.filesProcessed"),
+            },
+            statuses: { completed: t("report.completed"), cancelled: t("report.cancelled") },
           });
     // `false` means the user cancelled the save sheet: keep the dialog open.
     if (await save(contents)) dialog.value?.close();
@@ -92,6 +106,7 @@ async function onExport() {
       <p class="text-[12px] leading-[16px] tracking-[0.32px] text-text-secondary">
         {{ t("exportDialog.files", { count: files.length }) }} ·
         {{ t("findingsTable.findingsCount", { count: findings }) }}
+        <template v-if="meta.status === 'cancelled'"> · {{ t("exportDialog.partial") }}</template>
       </p>
       <h2 id="export-title" class="mt-1 text-[20px] leading-[28px]">
         {{ t("exportDialog.title") }}

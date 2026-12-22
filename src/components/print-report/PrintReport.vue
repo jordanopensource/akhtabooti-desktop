@@ -2,11 +2,11 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import type { FilePIIs } from "../../composables/useScan";
-import { findingCount, summarize, toRows } from "../../lib/report";
+import { findingCount, formatDuration, summarize, toRows, type ScanMeta } from "../../lib/report";
 
-const props = defineProps<{ files: FilePIIs[]; reveal: boolean }>();
+const props = defineProps<{ files: FilePIIs[]; reveal: boolean; meta: ScanMeta }>();
 
-const { t, locale } = useI18n();
+const { t, n, locale } = useI18n();
 
 const summary = computed(() => summarize(props.files));
 const withFindings = computed(() => props.files.filter((f) => findingCount(f) > 0));
@@ -24,14 +24,26 @@ function valueRows(file: FilePIIs) {
         <h1 class="text-[28px] leading-[36px]">{{ t("report.title") }}</h1>
         <p class="mt-1 text-[#525252]">{{ t("report.generated", { date }) }}</p>
         <p class="mt-1 font-semibold">{{ reveal ? t("report.real") : t("report.masked") }}</p>
+        <p class="mt-1" :class="{ 'font-semibold': meta.status === 'cancelled' }">
+          <template v-if="meta.status === 'cancelled'">
+            {{ t("report.cancelledPartial", { time: formatDuration(meta.durationMs) }) }}
+          </template>
+          <template v-else>
+            {{ t("scanResults.completedIn", { time: formatDuration(meta.durationMs) }) }}
+          </template>
+          ·
+          {{
+            t("scanProgress.filesProcessed", { count: n(meta.filesProcessed) }, meta.filesProcessed)
+          }}
+        </p>
       </header>
 
       <section class="mb-8">
         <h2 class="mb-3 text-[20px] leading-[28px]">{{ t("report.summary") }}</h2>
         <dl class="grid grid-cols-4 gap-4">
           <div class="border border-[#e0e0e0] p-3">
-            <dd class="text-[28px] leading-[36px]">{{ summary.paths }}</dd>
-            <dt class="text-[12px] text-[#525252]">{{ t("scanResults.statPathsScanned") }}</dt>
+            <dd class="text-[28px] leading-[36px]">{{ n(meta.filesProcessed) }}</dd>
+            <dt class="text-[12px] text-[#525252]">{{ t("scanResults.statFilesProcessed") }}</dt>
           </div>
           <div class="border border-[#e0e0e0] p-3">
             <dd class="text-[28px] leading-[36px]">{{ summary.withFindings }}</dd>

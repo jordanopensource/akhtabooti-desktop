@@ -1,5 +1,6 @@
-import { computed, reactive, ref } from "vue";
-import { invoke } from "@tauri-apps/api/core";
+import { computed, onScopeDispose, reactive, ref } from "vue";
+import { Channel, invoke } from "@tauri-apps/api/core";
+import type { ScanMeta } from "../lib/report";
 
 export interface FilePIIs {
   filename: string;
@@ -9,82 +10,108 @@ export interface FilePIIs {
 }
 
 export type PathStatus = "pending" | "done" | "error";
+export type ScanStatus = "idle" | "scanning" | "completed" | "cancelled";
+
+type ScanEvent = { kind: "file"; pii: FilePIIs } | { kind: "skipped" };
 
 export function useScan() {
   const results = ref<FilePIIs[]>([]);
   const pathStatus = reactive<Record<string, PathStatus>>({});
   const pathErrors = reactive<Record<string, string>>({});
-  const scanning = ref(false);
-  const hasScanned = ref(false);
+  const status = ref<ScanStatus>("idle");
+  const filesProcessed = ref(0);
+  const startedAt = ref<Date | null>(null);
+  const durationMs = ref(0);
 
   let scanGeneration = 0;
-  let cancelResolver: (() => void) | null = null;
+  let timer: ReturnType<typeof setInterval> | undefined;
 
   const allFailed = computed(() => {
     const paths = Object.keys(pathStatus);
     return paths.length > 0 && paths.every((path) => pathStatus[path] === "error");
   });
 
+  const scanMeta = computed<ScanMeta>(() => ({
+    status: status.value === "cancelled" ? "cancelled" : "completed",
+    startedAt: startedAt.value?.toISOString() ?? "",
+    durationMs: durationMs.value,
+    filesProcessed: filesProcessed.value,
+  }));
+
   function clearState() {
     results.value = [];
+    filesProcessed.value = 0;
+    durationMs.value = 0;
+    startedAt.value = null;
     for (const key of Object.keys(pathStatus)) delete pathStatus[key];
     for (const key of Object.keys(pathErrors)) delete pathErrors[key];
+  }
+
+  function startClock() {
+    const start = Date.now();
+    startedAt.value = new Date(start);
+    timer = setInterval(() => (durationMs.value = Date.now() - start), 1000);
+    return start;
+  }
+
+  /** Freezes the duration at its final value. */
+  function stopClock(start: number) {
+    clearInterval(timer);
+    durationMs.value = Date.now() - start;
   }
 
   async function scan(paths: string[]) {
     if (paths.length === 0) return;
 
     const generation = ++scanGeneration;
-    scanning.value = true;
-    hasScanned.value = true;
+    clearInterval(timer);
     clearState();
+    status.value = "scanning";
     for (const path of paths) pathStatus[path] = "pending";
+    const start = startClock();
 
-    const cancelled = new Promise<void>((resolve) => {
-      cancelResolver = resolve;
-    });
+    await Promise.allSettled(
+      paths.map((path) => {
+        const onEvent = new Channel<ScanEvent>();
+        onEvent.onmessage = (event) => {
+          if (generation !== scanGeneration) return;
+          filesProcessed.value++;
+          if (event.kind === "file") results.value.push(event.pii);
+        };
+        return invoke("scan_path", { path, onEvent })
+          .then(() => {
+            if (generation === scanGeneration) pathStatus[path] = "done";
+          })
+          .catch((e) => {
+            if (generation !== scanGeneration) return;
+            pathStatus[path] = "error";
+            pathErrors[path] = String(e);
+          });
+      }),
+    );
 
-    await Promise.race([
-      Promise.allSettled(
-        paths.map((path) =>
-          invoke<FilePIIs[]>("scan_path", { path })
-            .then((found) => {
-              if (generation !== scanGeneration) return;
-              results.value.push(...found);
-              pathStatus[path] = "done";
-            })
-            .catch((e) => {
-              if (generation !== scanGeneration) return;
-              pathStatus[path] = "error";
-              pathErrors[path] = String(e);
-            }),
-        ),
-      ),
-      cancelled,
-    ]);
-
-    if (generation === scanGeneration) {
-      cancelResolver = null;
-      scanning.value = false;
-    }
+    if (generation !== scanGeneration) return;
+    stopClock(start);
+    status.value = "completed";
   }
 
+  /** Keeps what was found so far; the UI shows it as a partial result. */
   function cancelScan() {
+    if (status.value !== "scanning") return;
     scanGeneration++;
-    cancelResolver?.();
-    cancelResolver = null;
-    clearState();
-    scanning.value = false;
-    hasScanned.value = false;
+    stopClock(startedAt.value?.getTime() ?? Date.now());
+    status.value = "cancelled";
+    void invoke("cancel_scan");
   }
 
   function reset() {
     scanGeneration++;
-    cancelResolver = null;
+    clearInterval(timer);
     clearState();
-    scanning.value = false;
-    hasScanned.value = false;
+    status.value = "idle";
   }
+
+  onScopeDispose(() => clearInterval(timer));
 
   function hasFindings(file: FilePIIs) {
     return (
@@ -96,9 +123,11 @@ export function useScan() {
     results,
     pathStatus,
     pathErrors,
-    scanning,
+    status,
+    filesProcessed,
+    durationMs,
+    scanMeta,
     allFailed,
-    hasScanned,
     scan,
     cancelScan,
     reset,

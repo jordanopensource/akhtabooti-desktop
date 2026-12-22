@@ -35,13 +35,13 @@
     "title": "Scanning your files…",
     "elapsed": "Elapsed: {time}",
     "cancelScan": "Cancel scan",
-    "pathsTitle": "Paths currently being scanned"
+    "pathsTitle": "Paths currently being scanned",
+    "filesProcessed": "No files processed | 1 file processed | {count} files processed"
   },
   "scanResults": {
     "title": "Scan Report",
     "rescan": "Re-scan",
     "exportReport": "Export report",
-    "statPathsScanned": "Paths scanned",
     "statFilesWithFindings": "Files with findings",
     "statEmailsFound": "Emails found",
     "statPhoneNumbersFound": "Phone numbers found",
@@ -67,7 +67,13 @@
     "sortZa": "Z-A",
     "findings": "Findings",
     "noFilesMatch": "No files match these filters.",
-    "couldntBeScanned": "Couldn't be scanned ({count})"
+    "couldntBeScanned": "Couldn't be scanned ({count})",
+    "statFilesProcessed": "Files processed",
+    "completedIn": "Completed in {time}",
+    "cancelledAfter": "Cancelled after {time}",
+    "comma": ",",
+    "cancelledTitle": "Scan cancelled",
+    "cancelledBody": "These results are incomplete. Re-scan to check every file."
   },
   "batchActionBar": {
     "selected": "None selected | 1 selected | {count} selected",
@@ -170,7 +176,8 @@
     "errorTitle": "Couldn’t export the report",
     "cancel": "Cancel",
     "exportAs": "Export {format}",
-    "exporting": "Exporting…"
+    "exporting": "Exporting…",
+    "partial": "Partial scan"
   },
   "report": {
     "title": "Akhtabooti scan report",
@@ -185,6 +192,13 @@
     "value": "Value",
     "email": "Email",
     "phone": "Phone number",
-    "other": "Category"
+    "other": "Category",
+    "filesProcessed": "Files processed",
+    "status": "Status",
+    "started": "Started",
+    "duration": "Duration",
+    "completed": "Completed",
+    "cancelled": "Cancelled",
+    "cancelledPartial": "Scan cancelled after {time} — results are incomplete"
   }
 }
