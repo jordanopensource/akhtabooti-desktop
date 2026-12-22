@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { reactive, ref } from "vue";
+import { computed, reactive, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import type { FilePIIs } from "../../composables/useScan";
 import { useCopyFeedback } from "../../composables/useCopyFeedback";
@@ -85,6 +85,21 @@ function toggleReveal(key: string) {
   else revealedValues.add(key);
 }
 
+const expandableFiles = computed(() => props.files.filter((f) => !isScanning(f.filename)));
+const allOpen = computed(
+  () =>
+    expandableFiles.value.length > 0 &&
+    expandableFiles.value.every((f) => openRows.value.has(f.filename)),
+);
+
+function toggleAllOpen() {
+  const open = !allOpen.value;
+  for (const f of expandableFiles.value) {
+    if (open) openRows.value.add(f.filename);
+    else openRows.value.delete(f.filename);
+  }
+}
+
 const allSelected = () =>
   props.files.length > 0 && props.files.every((f) => props.selected.has(f.filename));
 </script>
@@ -92,7 +107,16 @@ const allSelected = () =>
 <template>
   <div class="w-full overflow-x-auto">
     <div :class="['sticky top-0 z-10 grid min-w-fit items-center bg-neutral-bg', GRID_COLS]">
-      <span />
+      <button
+        type="button"
+        class="flex h-10 w-10 items-center justify-center rounded text-text-secondary outline-none hover:bg-text-primary/8 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+        :disabled="expandableFiles.length === 0"
+        :aria-expanded="allOpen"
+        :aria-label="allOpen ? t('findingsTable.collapseAll') : t('findingsTable.expandAll')"
+        @click="toggleAllOpen"
+      >
+        <Icon :name="allOpen ? 'chevron-up' : 'chevron-down'" />
+      </button>
       <Checkbox :model-value="allSelected()" @update:model-value="emit('toggle-all', $event)" />
       <span class="min-w-0 truncate py-4 pr-2 pl-1 text-[14px] leading-[18px] font-semibold tracking-[0.16px] text-text-secondary">{{ t("findingsTable.filePath") }}</span>
       <span class="truncate py-4 pr-2 pl-1 text-[14px] leading-[18px] font-semibold tracking-[0.16px] text-text-secondary">{{ t("findingsTable.findings") }}</span>

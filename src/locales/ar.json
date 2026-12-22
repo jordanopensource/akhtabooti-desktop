@@ -87,6 +87,8 @@
     "status": "الحالة",
     "collapseRow": "طي الصف",
     "expandRow": "توسيع الصف",
+    "expandAll": "توسيع كل الصفوف",
+    "collapseAll": "طي كل الصفوف",
     "findingsCount": "لا نتائج | نتيجة واحدة | نتيجتان | {count} نتائج | {count} نتيجة | {count} نتيجة",
     "noFindings": "لا توجد نتائج",
     "scanning": "جارٍ الفحص…",
