@@ -155,5 +155,36 @@
     "showInFolder": "إظهار في المجلد",
     "revealFailed": "تعذّر فتح المجلد",
     "copiedAnnouncement": "تم نسخ المسار"
+  },
+  "exportDialog": {
+    "title": "تصدير التقرير",
+    "files": "لا ملفات | ملف واحد | ملفان | {count} ملفات | {count} ملفًا | {count} ملف",
+    "format": "الصيغة",
+    "close": "إغلاق",
+    "pdfDescription": "ملخص قابل للطباعة مع نتائج كل ملف. يفتح مربع الطباعة؛ اختر «حفظ بصيغة PDF».",
+    "csvDescription": "صف لكل نتيجة. يُفتح في Excel وNumbers وجداول بيانات Google.",
+    "jsonDescription": "بيانات خام لاستخدامها في أدوات أخرى.",
+    "includeValues": "تضمين القيم الحقيقية",
+    "warningTitle": "يحتوي على بيانات حساسة",
+    "warningBody": "يستطيع كل من يفتح هذا الملف قراءة كل عنوان بريد إلكتروني ورقم هاتف كاملًا. احفظه وشاركه بحذر.",
+    "errorTitle": "تعذر تصدير التقرير",
+    "cancel": "إلغاء",
+    "exportAs": "تصدير {format}",
+    "exporting": "جارٍ التصدير…"
+  },
+  "report": {
+    "title": "تقرير فحص أخطبوطي",
+    "generated": "أُنشئ في {date}",
+    "masked": "القيم مخفية",
+    "real": "يحتوي على قيم حقيقية — تعامل معه بحذر",
+    "summary": "الملخص",
+    "filesWithFindings": "ملفات تحتوي نتائج",
+    "filesWithoutFindings": "ملفات بلا نتائج: {count}",
+    "file": "الملف",
+    "type": "النوع",
+    "value": "القيمة",
+    "email": "البريد الإلكتروني",
+    "phone": "رقم الهاتف",
+    "other": "الفئة"
   }
 }

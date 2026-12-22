@@ -155,5 +155,36 @@
     "showInFolder": "Show in folder",
     "revealFailed": "Couldn't open the folder",
     "copiedAnnouncement": "Path copied"
+  },
+  "exportDialog": {
+    "title": "Export report",
+    "files": "No files | 1 file | {count} files",
+    "format": "Format",
+    "close": "Close",
+    "pdfDescription": "Printable summary with findings per file. Opens the print dialog; choose “Save as PDF”.",
+    "csvDescription": "One row per finding. Opens in Excel, Numbers and Google Sheets.",
+    "jsonDescription": "Raw data for other tools.",
+    "includeValues": "Include real values",
+    "warningTitle": "Contains sensitive data",
+    "warningBody": "Anyone who opens this file can read every email address and phone number in full. Store and share it carefully.",
+    "errorTitle": "Couldn’t export the report",
+    "cancel": "Cancel",
+    "exportAs": "Export {format}",
+    "exporting": "Exporting…"
+  },
+  "report": {
+    "title": "Akhtabooti scan report",
+    "generated": "Generated {date}",
+    "masked": "Values are masked",
+    "real": "Contains real values — handle with care",
+    "summary": "Summary",
+    "filesWithFindings": "Files with findings",
+    "filesWithoutFindings": "Files with no findings: {count}",
+    "file": "File",
+    "type": "Type",
+    "value": "Value",
+    "email": "Email",
+    "phone": "Phone number",
+    "other": "Category"
   }
 }
