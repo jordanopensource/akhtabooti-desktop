@@ -18,12 +18,22 @@ async fn scan_path(path: String) -> Result<Vec<FilePIIs>, String> {
 }
 
 #[tauri::command]
-async fn export_report(app: tauri::AppHandle, contents: String) -> Result<bool, String> {
+async fn export_report(
+    app: tauri::AppHandle,
+    contents: String,
+    format: String,
+    file_name: String,
+) -> Result<bool, String> {
+    let (label, ext) = match format.as_str() {
+        "csv" => ("CSV", "csv"),
+        "json" => ("JSON", "json"),
+        other => return Err(format!("unsupported export format: {other}")),
+    };
     let picked = app
         .dialog()
         .file()
-        .set_file_name("scan-report.json")
-        .add_filter("JSON", &["json"])
+        .set_file_name(format!("{file_name}.{ext}"))
+        .add_filter(label, &[ext])
         .blocking_save_file();
 
     let Some(picked) = picked else {
@@ -39,6 +49,12 @@ async fn export_report(app: tauri::AppHandle, contents: String) -> Result<bool, 
     Ok(true)
 }
 
+/// `window.print()` does nothing in WKWebView, so print through the native webview.
+#[tauri::command]
+fn print_report(window: tauri::WebviewWindow) -> Result<(), String> {
+    window.print().map_err(|e| e.to_string())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -50,7 +66,11 @@ pub fn run() {
             std::env::set_var("AKHTABOOTI_MODELS_DIR", dunce::simplified(&models_dir));
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![scan_path, export_report])
+        .invoke_handler(tauri::generate_handler![
+            scan_path,
+            export_report,
+            print_report
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
