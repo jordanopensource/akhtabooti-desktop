@@ -24,9 +24,11 @@ const {
   results,
   pathStatus,
   pathErrors,
-  scanning,
+  status,
+  filesProcessed,
+  durationMs,
+  scanMeta,
   allFailed,
-  hasScanned,
   scan,
   cancelScan,
   reset,
@@ -46,7 +48,8 @@ function selectView(target: "scan" | "guide" | "about") {
 async function startScan(paths: string[]) {
   stepper.goTo(1);
   await scan(paths);
-  if (!hasScanned.value) return;
+  // `idle` means the user reset mid-scan; `cancelled` is already on the results step.
+  if (status.value !== "completed") return;
   stepper.goTo(2);
   stepper.complete(2);
 }
@@ -59,8 +62,7 @@ function rescan() {
 
 function handleCancelScan() {
   cancelScan();
-  stepper.clearCompleted();
-  stepper.goTo(0);
+  stepper.goTo(2);
 }
 
 function handleStepSelect(index: number) {
@@ -84,13 +86,23 @@ function handleStepSelect(index: number) {
           @select="handleStepSelect"
         />
 
-        <ConfigureScan v-if="!scanning && !hasScanned" @start-scan="startScan" />
-        <ScanProgress v-else-if="scanning" :path-status="pathStatus" @cancel="handleCancelScan" />
+        <ConfigureScan v-if="status === 'idle'" @start-scan="startScan" />
+        <ScanProgress
+          v-else-if="status === 'scanning'"
+          :path-status="pathStatus"
+          :files-processed="filesProcessed"
+          :duration-ms="durationMs"
+          @cancel="handleCancelScan"
+        />
         <ErrorState v-else-if="allFailed" :detail="Object.values(pathErrors)[0]" @retry="rescan" />
         <ScanResults
-          v-else-if="hasScanned"
+          v-else
           :results="results"
           :path-errors="pathErrors"
+          :status="status"
+          :files-processed="filesProcessed"
+          :duration-ms="durationMs"
+          :meta="scanMeta"
           @rescan="rescan"
         />
       </div>
